@@ -1,11 +1,11 @@
 {
   "job_id": "job-1797619968196-7f3f72b8",
   "country": "fr",
-  "status": "lidar_clip",
-  "stage": "lidar_clip",
-  "progress": 75,
-  "message": "Clipping public LiDAR tiles.",
-  "updated_at": "2026-12-18T18:53:14+00:00",
+  "status": "done",
+  "stage": "complete",
+  "progress": 100,
+  "message": "Clipped 2,721,701 classified LiDAR points from 2 IGN tile(s). Elevations are absolute; no calibrated fire-risk score is derived.",
+  "updated_at": "2026-12-18T18:53:42+00:00",
   "metrics": {
     "area_ha": 9.4594,
     "bbox": [
@@ -43,7 +43,7 @@
   },
   "lidar": {
     "status": "available",
-    "processing": "pending",
+    "processing": "processed",
     "tile_count": 2,
     "tiles": [
       {
@@ -64,7 +64,16 @@
       }
     ],
     "source": "https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_NUAGES-DE-POINTS-LIDAR-HD",
-    "message": "IGN reports 2 public LiDAR HD tile(s) intersecting the parcel."
+    "message": "Clipped 2,721,701 classified LiDAR points from 2 IGN tile(s). Elevations are absolute; no calibrated fire-risk score is derived.",
+    "point_count": 2721701,
+    "density_points_m2": 28.772,
+    "ground_point_count": 783300,
+    "vegetation_point_count": 1635764,
+    "vegetation_fraction_percent": 60.1,
+    "elevation_min_m": 17.35,
+    "elevation_median_m": 25.56,
+    "elevation_p95_m": 54.71,
+    "elevation_max_m": 66.17
   },
   "ndvi": {
     "status": "available",
@@ -76,5 +85,6 @@
     "cloud_cover_percent": 15.36,
     "source": "Copernicus Sentinel-2 L2A via Earth Search STAC"
   },
-  "error": null
+  "error": null,
+  "result_available": true
 }
