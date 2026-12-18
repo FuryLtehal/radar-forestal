@@ -1,11 +1,11 @@
 {
   "job_id": "job-1797619968196-7f3f72b8",
   "country": "fr",
-  "status": "queued",
-  "stage": "queued",
-  "progress": 0,
-  "message": "Job accepted.",
-  "updated_at": "2026-12-18T18:53:07+00:00",
+  "status": "checking_coverage",
+  "stage": "checking_coverage",
+  "progress": 15,
+  "message": "Checking the official LiDAR catalog.",
+  "updated_at": "2026-12-18T18:53:08+00:00",
   "metrics": {
     "area_ha": 9.4594,
     "bbox": [
