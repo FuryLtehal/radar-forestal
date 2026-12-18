@@ -10,4 +10,4 @@ La página incluye dibujo de parcelas, anillos de referencia, presets para Occit
 
 ## Publicación
 
-El sitio se publica en [GitHub Pages](https://furyltehal.github.io/radar-forestal/) automáticamente al actualizar la rama `main`. El flujo de publicación está en `.github/workflows/pages.yml`.
+GitHub Pages publica la carpeta raíz de la rama `main` en [furyltehal.github.io/radar-forestal](https://furyltehal.github.io/radar-forestal/). Cada actualización de `main` se refleja en el sitio.
