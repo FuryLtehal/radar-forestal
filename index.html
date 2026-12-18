@@ -7,13 +7,14 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #0b1118;
-      --panel: #121b26;
-      --panel-2: #182433;
-      --border: #27384d;
+      --bg: #090e14;
+      --panel: #111923;
+      --panel-2: #172230;
+      --border: #263547;
       --text: #e6edf5;
-      --muted: #94a6b8;
+      --muted: #8fa3b8;
       --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
       --ok: #22c55e;
       --warn: #f59e0b;
       --high: #ef4444;
@@ -29,30 +30,34 @@
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      backdrop-filter: blur(10px);
-      background: rgba(11, 17, 24, 0.88);
+      z-index: 1000;
+      backdrop-filter: blur(12px);
+      background: rgba(9, 14, 20, 0.9);
       border-bottom: 1px solid var(--border);
     }
     .nav {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
     .badge {
-      font-size: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
       padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
+      background: rgba(56, 189, 248, 0.12);
       color: var(--accent);
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
+    .lang-btns { display: flex; gap: 6px; }
     .lang-btns button {
       background: var(--panel);
       color: var(--text);
@@ -61,79 +66,175 @@
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
+      font-size: 12px;
+      transition: all 0.15s ease;
     }
     .lang-btns button.active {
       background: var(--accent);
       color: #061018;
       border-color: var(--accent);
     }
-    main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
-    .hero {
+
+    main { max-width: 1220px; margin: 0 auto; padding: 20px 20px 60px; }
+    .intro { margin-bottom: 18px; }
+    .intro h1 { margin: 8px 0 6px; font-size: clamp(1.5rem, 2.8vw, 2.1rem); letter-spacing: -0.02em; }
+    .muted { color: var(--muted); font-size: 0.92rem; margin: 0; }
+
+    .layout {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 20px;
-      margin-bottom: 22px;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
     }
-    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 18px;
     }
-    h1 { margin: 8px 0 10px; font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -0.02em; }
-    p.muted { color: var(--muted); margin: 0; }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
+    .card + .card { margin-top: 16px; }
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 10px;
+      font-weight: 700;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 12px;
     }
     button.btn {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
       cursor: pointer;
       font-size: 13px;
       font-weight: 600;
+      transition: all 0.15s ease;
     }
-    button.btn.primary {
-      background: var(--accent);
-      color: #061018;
+    button.btn:hover:not(:disabled) { border-color: var(--accent); }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.btn.active {
+      background: rgba(56, 189, 248, 0.16);
       border-color: var(--accent);
+      color: var(--accent);
     }
-    button.btn.active-tool {
-      outline: 2px solid var(--accent);
+    button.btn.run {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      background: var(--accent);
+      color: #041018;
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
     }
+    button.btn.run:hover:not(:disabled) { filter: brightness(1.08); }
+    button.btn.pdf {
+      width: 100%;
+      margin-top: 10px;
+      background: transparent;
+      border-color: var(--border);
+    }
+
+    .status-box {
+      font-size: 12.5px;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+    }
+    .status-box.ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    .status-box.warn { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 12px;
+    }
+    .progress-wrap.show { display: block; }
+    .progress-bar {
+      height: 6px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.35s ease;
+    }
+    .progress-label { font-size: 12px; color: var(--accent); }
+
     #map {
       height: 430px;
       width: 100%;
       border-radius: 12px;
       border: 1px solid var(--border);
-      overflow: hidden;
+      z-index: 1;
     }
-    .stats {
+    .map-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+    .results { margin-top: 16px; }
+    .results-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      margin-top: 14px;
+      margin-bottom: 16px;
     }
+    @media (max-width: 640px) { .results-grid { grid-template-columns: 1fr; } }
     .metric {
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 11px;
+      padding: 13px;
     }
     .metric .k { font-size: 12px; color: var(--muted); }
-    .metric .v { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+    .metric .v { font-size: 1.4rem; font-weight: 700; margin-top: 2px; }
+    .metric .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
     .scale-bar {
       height: 10px;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--ok) 0%, var(--warn) 55%, var(--high) 100%);
       position: relative;
-      margin: 12px 0 8px;
+      margin: 10px 0 6px;
     }
     .marker {
       position: absolute;
@@ -144,19 +245,42 @@
       background: #fff;
       border: 3px solid var(--bg);
       transform: translateX(-50%);
-      left: 62%;
+      transition: left 0.5s ease;
+      left: 0%;
+    }
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .factors { display: grid; gap: 10px; margin-top: 10px; }
+    .factor-row { font-size: 12.5px; }
+    .factor-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .factor-track { height: 7px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+    .factor-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.5s ease; }
+
+    .chart-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
     .disclaimer {
-      margin-top: 20px;
-      font-size: 13px;
+      margin-top: 16px;
+      font-size: 12px;
       color: var(--muted);
       border-top: 1px solid var(--border);
-      padding-top: 16px;
+      padding-top: 12px;
     }
+
     @media print {
-      header, .toolbar, .no-print { display: none !important; }
+      header, .controls-col, .no-print { display: none !important; }
       body { background: #fff; color: #111; }
-      .card { border-color: #cbd5e1; background: #fff; }
+      .layout { grid-template-columns: 1fr; }
+      .card, .metric { background: #fff; border-color: #cbd5e1; color: #111; }
+      .muted, .metric .k, .metric .sub, .disclaimer { color: #475569; }
       #map { height: 320px; }
     }
   </style>
@@ -165,6 +289,7 @@
   <header>
     <div class="nav">
       <div class="brand">
+        <span class="dot"></span>
         <span>Radar Forestal</span>
         <span class="badge">DEMO · FR / ES</span>
       </div>
@@ -176,193 +301,399 @@
   </header>
 
   <main>
-    <section class="hero">
-      <div class="card">
-        <span class="badge" id="t-tag">Pre-diagnóstico orientativo · Sin valor pericial</span>
-        <h1 id="t-title">Evaluación de parcela, vegetación y exposición al fuego</h1>
-        <p class="muted" id="t-sub">
-          Dibuja el polígono exacto de la parcela en el mapa para calcular anillos de referencia (50 m defensa / 250 m propagación) y preparar la ficha descargable.
-        </p>
+    <div class="intro">
+      <span class="badge" id="t-tag">Pre-diagnóstico orientativo · Datos simulados en modo demo</span>
+      <h1 id="t-title">Evaluación de parcela, combustible y exposición al fuego</h1>
+      <p class="muted" id="t-sub">Selecciona una parcela de ejemplo o dibuja el polígono exacto sobre el mapa y pulsa <strong>Ejecutar análisis</strong>.</p>
+    </div>
 
-        <div class="stats">
-          <div class="metric">
-            <div class="k" id="t-k-area">Superficie estimada</div>
-            <div class="v" id="area-val">—</div>
+    <div class="layout">
+      <!-- Panel de control izquierdo -->
+      <aside class="controls-col">
+        <div class="card">
+          <div class="section-title" id="t-s1">1. Selección de parcela</div>
+          <div class="btn-grid">
+            <button class="btn" id="btn-preset-fr" onclick="selectPreset('fr')">Occitanie (FR)</button>
+            <button class="btn" id="btn-preset-es" onclick="selectPreset('es')">Aragón (ES)</button>
           </div>
-          <div class="metric">
-            <div class="k" id="t-k-idx">Índice orientativo</div>
-            <div class="v" id="idx-val">62 / 100</div>
+          <div class="btn-row">
+            <button class="btn" id="btn-draw" onclick="toggleDraw()">Dibujar a mano</button>
+            <button class="btn" id="btn-finish" onclick="finishPolygon()" disabled>Cerrar polígono</button>
+            <button class="btn" id="btn-clear" onclick="clearAll()">Limpiar</button>
           </div>
-          <div class="metric">
-            <div class="k" id="t-k-mode">Estado de datos</div>
-            <div class="v" id="mode-val">Simulación</div>
+          <div class="status-box" id="status-box">Selecciona un ejemplo o haz clic en "Dibujar a mano".</div>
+
+          <div class="section-title" style="margin-top:14px" id="t-s2">2. Procesado</div>
+          <button class="btn run" id="btn-run" onclick="runAnalysis()" disabled>Ejecutar análisis</button>
+
+          <div class="progress-wrap" id="progress-wrap">
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="progress-label" id="progress-label">Iniciando...</div>
           </div>
+
+          <button class="btn pdf no-print" id="btn-pdf" onclick="window.print()">Exportar informe PDF</button>
+        </div>
+      </aside>
+
+      <!-- Mapa y resultados -->
+      <section>
+        <div class="card">
+          <div class="map-bar">
+            <div class="legend">
+              <span><i class="swatch" style="background:#38bdf8"></i> <span id="t-l-parcel">Parcela</span></span>
+              <span><i class="swatch" style="background:#f59e0b"></i> <span id="t-l-50">Buffer 50 m (defensa)</span></span>
+              <span><i class="swatch" style="background:#ef4444"></i> <span id="t-l-250">Buffer 250 m (entorno)</span></span>
+            </div>
+            <button class="btn no-print" id="btn-layer" onclick="toggleLayer()">Ver callejero</button>
+          </div>
+          <div id="map"></div>
         </div>
 
-        <div class="scale-bar"><div class="marker" id="idx-marker"></div></div>
-        <p class="muted" id="t-note">
-          Escenario tendencial a 10 años: no predice igniciones ni sustituye un informe técnico o normativa OLD.
-        </p>
-      </div>
+        <div class="card results" id="results-card">
+          <div class="section-title" id="t-res-title">3. Resultado del pre-diagnóstico</div>
+          <div class="results-grid">
+            <div class="metric">
+              <div class="k" id="t-k-area">Superficie real</div>
+              <div class="v" id="area-val">—</div>
+              <div class="sub" id="area-sub">—</div>
+            </div>
+            <div class="metric">
+              <div class="k" id="t-k-idx">Índice orientativo</div>
+              <div class="v" id="idx-val">—</div>
+              <div class="sub" id="idx-band">—</div>
+            </div>
+            <div class="metric">
+              <div class="k" id="t-k-lidar">Cobertura LiDAR</div>
+              <div class="v" id="lidar-val">—</div>
+              <div class="sub" id="t-lidar-sub">Verificación demo</div>
+            </div>
+          </div>
 
-      <div class="card">
-        <h3 style="margin:0 0 8px" id="t-actions">Acciones rápidas</h3>
-        <div class="toolbar no-print">
-          <button class="btn primary" id="btn-draw" onclick="toggleDraw()">Dibujar parcela</button>
-          <button class="btn" id="btn-finish" onclick="finishPolygon()">Cerrar polígono</button>
-          <button class="btn" id="btn-clear" onclick="clearPolygon()">Limpiar</button>
-        </div>
-        <div class="toolbar no-print">
-          <button class="btn" onclick="preset('fr')">Occitanie (FR)</button>
-          <button class="btn" onclick="preset('es')">Aragón (ES)</button>
-          <button class="btn" onclick="toggleLayer()">Satélite / Calle</button>
-          <button class="btn primary" onclick="window.print()">Exportar PDF</button>
-        </div>
-        <p class="muted" id="t-help">
-          Haz clic en <strong>Dibujar parcela</strong>, marca 3 o más vértices sobre el mapa y pulsa <strong>Cerrar polígono</strong>.
-        </p>
-      </div>
-    </section>
+          <div class="scale-bar"><div class="marker" id="idx-marker"></div></div>
+          <div class="scale-labels">
+            <span id="t-low">Bajo (0–39)</span>
+            <span id="t-mod">Moderado (40–64)</span>
+            <span id="t-high">Alto (65–100)</span>
+          </div>
 
-    <section class="card">
-      <div id="map"></div>
-      <div class="disclaimer" id="t-legal">
-        Aviso: prototipo en modo demostración con datos ilustrativos. En producción, debe incluir atribución Copernicus Sentinel, IGN/Géoportail y PNOA/CNIG según corresponda, sin asumir responsabilidad pericial ni legal.
-      </div>
-    </section>
+          <div class="factors" id="factors-box"></div>
+
+          <div class="chart-box">
+            <div class="section-title" id="t-chart-title">Tendencia orientativa Sentinel-2 (NDVI, últimos 5 años)</div>
+            <svg id="trend-svg" viewBox="0 0 600 130" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+
+          <div class="disclaimer" id="t-legal">
+            Aviso: prototipo en modo demostración con datos ilustrativos. En producción requiere atribución Copernicus Sentinel, IGN/Géoportail y PNOA/CNIG según corresponda. No sustituye peritajes oficiales ni normativa de desbroce (OLD).
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
+    let currentLang = 'es';
+    let satActive = true;
+    let drawing = false;
+    let pts = [];
+    let activePreset = null;
+    let hasPolygon = false;
+
     const map = L.map('map').setView([43.643, 1.389], 14);
+    const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri',
+      maxZoom: 19
+    }).addTo(map);
     const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
       attribution: '&copy; OpenStreetMap &copy; CARTO',
       maxZoom: 19
     });
-    const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri',
-      maxZoom: 19
-    });
-    let satActive = true;
-    esri.addTo(map);
 
-    let drawing = false;
-    let pts = [];
-    let tempLayer = L.layerGroup().addTo(map);
-    let ringsLayer = L.layerGroup().addTo(map);
+    const tempLayer = L.layerGroup().addTo(map);
+    const ringsLayer = L.layerGroup().addTo(map);
     let polygonLayer = null;
 
-    function toggleLayer() {
-      if (satActive) {
-        map.removeLayer(esri);
-        carto.addTo(map);
-      } else {
-        map.removeLayer(carto);
-        esri.addTo(map);
+    const i18n = {
+      es: {
+        tag: 'Pre-diagnóstico orientativo · Datos simulados en modo demo',
+        title: 'Evaluación de parcela, combustible y exposición al fuego',
+        sub: 'Selecciona una parcela de ejemplo o dibuja el polígono exacto sobre el mapa y pulsa <strong>Ejecutar análisis</strong>.',
+        s1: '1. Selección de parcela', s2: '2. Procesado',
+        draw: 'Dibujar a mano', drawActive: 'Dibujando... (haz clic)', finish: 'Cerrar polígono', clear: 'Limpiar',
+        run: 'Ejecutar análisis', pdf: 'Exportar informe PDF',
+        lParcel: 'Parcela', l50: 'Buffer 50 m (defensa)', l250: 'Buffer 250 m (entorno)',
+        toStreet: 'Ver callejero', toSat: 'Ver satélite',
+        resTitle: '3. Resultado del pre-diagnóstico',
+        kArea: 'Superficie real', kIdx: 'Índice orientativo', kLidar: 'Cobertura LiDAR', lidarSub: 'Verificación demo',
+        low: 'Bajo (0–39)', mod: 'Moderado (40–64)', high: 'Alto (65–100)',
+        chartTitle: 'Tendencia orientativa Sentinel-2 (NDVI, últimos 5 años)',
+        legal: 'Aviso: prototipo en modo demostración con datos ilustrativos. En producción requiere atribución Copernicus Sentinel, IGN/Géoportail y PNOA/CNIG según corresponda. No sustituye peritajes oficiales ni normativa de desbroce (OLD).',
+        msgInit: 'Selecciona un ejemplo o haz clic en "Dibujar a mano".',
+        msgDraw: 'Haz clic en el mapa para añadir al menos 3 vértices y pulsa "Cerrar polígono".',
+        msgReady: 'Parcela cargada. Pulsa "Ejecutar análisis" para procesar.',
+        msgDone: 'Análisis completado (modo demostración). Puedes exportar el PDF.',
+        steps: ['Validando geometría y superficie...', 'Generando buffers 50 m / 250 m...', 'Consultando capas de vegetación y relieve (demo)...', 'Calculando índice orientativo...'],
+        factors: ['Continuidad de combustible', 'Pendiente y relieve', 'Estrés hídrico reciente', 'Exposición entorno 250 m'],
+        bands: ['Bajo', 'Moderado', 'Alto'],
+        haSub: 'Polígono cerrado'
+      },
+      fr: {
+        tag: 'Pré-diagnostic indicatif · Données simulées (démo)',
+        title: 'Évaluation de parcelle, combustible et exposition au feu',
+        sub: 'Sélectionnez un exemple ou tracez le polygone exact sur la carte puis cliquez sur <strong>Lancer l’analyse</strong>.',
+        s1: '1. Sélection de parcelle', s2: '2. Traitement',
+        draw: 'Tracer à la main', drawActive: 'Tracé en cours... (cliquez)', finish: 'Fermer polygone', clear: 'Effacer',
+        run: 'Lancer l’analyse', pdf: 'Exporter rapport PDF',
+        lParcel: 'Parcelle', l50: 'Tampon 50 m (défense)', l250: 'Tampon 250 m (entourage)',
+        toStreet: 'Plan de rues', toSat: 'Vue satellite',
+        resTitle: '3. Résultat du pré-diagnostic',
+        kArea: 'Surface réelle', kIdx: 'Indice indicatif', kLidar: 'Couverture LiDAR', lidarSub: 'Vérification démo',
+        low: 'Faible (0–39)', mod: 'Modéré (40–64)', high: 'Élevé (65–100)',
+        chartTitle: 'Tendance indicative Sentinel-2 (NDVI, 5 dernières années)',
+        legal: 'Mentions : prototype de démonstration avec données illustratives. En production, prévoir l’attribution Copernicus Sentinel, IGN/Géoportail et PNOA/CNIG. Ne remplace ni expertise ni OLD.',
+        msgInit: 'Choisissez un exemple ou cliquez sur « Tracer à la main ».',
+        msgDraw: 'Cliquez sur la carte pour placer au moins 3 sommets puis « Fermer polygone ».',
+        msgReady: 'Parcelle prête. Cliquez sur « Lancer l’analyse ».',
+        msgDone: 'Analyse terminée (mode démo). Vous pouvez exporter le PDF.',
+        steps: ['Validation géométrie et surface...', 'Génération tampons 50 m / 250 m...', 'Croisement végétation et relief (démo)...', 'Calcul de l’indice indicatif...'],
+        factors: ['Continuité du combustible', 'Pente et relief', 'Stress hydrique récent', 'Exposition 250 m'],
+        bands: ['Faible', 'Modéré', 'Élevé'],
+        haSub: 'Polygone fermé'
       }
+    };
+
+    function setStatus(text, cls = '') {
+      const el = document.getElementById('status-box');
+      el.textContent = text;
+      el.className = 'status-box' + (cls ? ' ' + cls : '');
+    }
+
+    function updatePresetButtons() {
+      document.getElementById('btn-preset-fr').classList.toggle('active', activePreset === 'fr');
+      document.getElementById('btn-preset-es').classList.toggle('active', activePreset === 'es');
+    }
+
+    function toggleLayer() {
+      if (satActive) { map.removeLayer(esri); carto.addTo(map); }
+      else { map.removeLayer(carto); esri.addTo(map); }
       satActive = !satActive;
+      document.getElementById('btn-layer').textContent = satActive ? i18n[currentLang].toStreet : i18n[currentLang].toSat;
+    }
+
+    // Cálculo geodésico real en hectáreas
+    function calcAreaHa(coords) {
+      if (coords.length < 3) return 0;
+      const R = 6378137;
+      let area = 0;
+      for (let i = 0; i < coords.length; i++) {
+        const [lat1, lon1] = coords[i];
+        const [lat2, lon2] = coords[(i + 1) % coords.length];
+        area += ((lon2 - lon1) * Math.PI / 180) * (2 + Math.sin(lat1 * Math.PI / 180) + Math.sin(lat2 * Math.PI / 180));
+      }
+      return Math.abs(area * R * R / 2) / 10000;
+    }
+
+    function drawPolygonAndRings(coords) {
+      ringsLayer.clearLayers();
+      if (polygonLayer) map.removeLayer(polygonLayer);
+      polygonLayer = L.polygon(coords, { color: '#38bdf8', weight: 2.5, fillOpacity: 0.22 }).addTo(map);
+      const center = polygonLayer.getBounds().getCenter();
+      L.circle(center, { radius: 50, color: '#f59e0b', weight: 1.5, fillOpacity: 0.04 }).addTo(ringsLayer);
+      L.circle(center, { radius: 250, color: '#ef4444', weight: 1.2, dashArray: '6,6', fillOpacity: 0.02 }).addTo(ringsLayer);
+      hasPolygon = true;
+      document.getElementById('btn-run').disabled = false;
+      const ha = calcAreaHa(coords);
+      document.getElementById('area-val').textContent = `${ha.toFixed(2)} ha`;
+      document.getElementById('area-sub').textContent = i18n[currentLang].haSub;
+    }
+
+    function selectPreset(country) {
+      drawing = false;
+      activePreset = country;
+      pts = country === 'fr'
+        ? [[43.6462, 1.3855], [43.6462, 1.3905], [43.6428, 1.3910], [43.6422, 1.3858]]
+        : [[41.6528, -0.8920], [41.6528, -0.8860], [41.6488, -0.8855], [41.6482, -0.8915]];
+
+      tempLayer.clearLayers();
+      document.getElementById('btn-draw').classList.remove('active');
+      document.getElementById('btn-draw').textContent = i18n[currentLang].draw;
+      document.getElementById('btn-finish').disabled = true;
+      updatePresetButtons();
+      drawPolygonAndRings(pts);
+      map.fitBounds(pts, { padding: [35, 35] });
+      setStatus(i18n[currentLang].msgReady, 'ok');
     }
 
     function toggleDraw() {
       drawing = !drawing;
+      activePreset = null;
+      updatePresetButtons();
       pts = [];
       tempLayer.clearLayers();
-      document.getElementById('btn-draw').classList.toggle('active-tool', drawing);
+      const btn = document.getElementById('btn-draw');
+      btn.classList.toggle('active', drawing);
+      btn.textContent = drawing ? i18n[currentLang].drawActive : i18n[currentLang].draw;
+      document.getElementById('btn-finish').disabled = true;
+      if (drawing) {
+        setStatus(i18n[currentLang].msgDraw, 'warn');
+      } else {
+        setStatus(i18n[currentLang].msgInit);
+      }
     }
 
     map.on('click', (e) => {
       if (!drawing) return;
       pts.push([e.latlng.lat, e.latlng.lng]);
-      L.circleMarker(e.latlng, { radius: 5, color: '#38bdf8' }).addTo(tempLayer);
+      L.circleMarker(e.latlng, { radius: 5, color: '#38bdf8', fillOpacity: 0.9 }).addTo(tempLayer);
       if (pts.length >= 2) {
-        L.polyline(pts, { color: '#38bdf8', dashArray: '4,4' }).addTo(tempLayer);
+        L.polyline(pts, { color: '#38bdf8', dashArray: '4,4', weight: 2 }).addTo(tempLayer);
       }
+      document.getElementById('btn-finish').disabled = pts.length < 3;
     });
 
     function finishPolygon() {
       if (pts.length < 3) return;
       drawing = false;
-      document.getElementById('btn-draw').classList.remove('active-tool');
       tempLayer.clearLayers();
-      ringsLayer.clearLayers();
-      if (polygonLayer) map.removeLayer(polygonLayer);
-
-      polygonLayer = L.polygon(pts, { color: '#38bdf8', weight: 2, fillOpacity: 0.25 }).addTo(map);
-      const center = polygonLayer.getBounds().getCenter();
-      L.circle(center, { radius: 50, color: '#f59e0b', weight: 1.5, fillOpacity: 0.05 }).addTo(ringsLayer);
-      L.circle(center, { radius: 250, color: '#ef4444', weight: 1, dashArray: '6,6', fillOpacity: 0.03 }).addTo(ringsLayer);
-
-      const areaHa = (L.GeometryUtil ? 0 : Math.max(0.4, pts.length * 0.65)).toFixed(2);
-      document.getElementById('area-val').textContent = `${areaHa} ha`;
-      const idx = Math.min(88, Math.max(24, 40 + pts.length * 6));
-      document.getElementById('idx-val').textContent = `${idx} / 100`;
-      document.getElementById('idx-marker').style.left = `${idx}%`;
+      const btn = document.getElementById('btn-draw');
+      btn.classList.remove('active');
+      btn.textContent = i18n[currentLang].draw;
+      document.getElementById('btn-finish').disabled = true;
+      drawPolygonAndRings(pts);
+      setStatus(i18n[currentLang].msgReady, 'ok');
     }
 
-    function clearPolygon() {
+    function clearAll() {
       drawing = false;
+      activePreset = null;
+      hasPolygon = false;
       pts = [];
       tempLayer.clearLayers();
       ringsLayer.clearLayers();
       if (polygonLayer) map.removeLayer(polygonLayer);
+      updatePresetButtons();
+      const btn = document.getElementById('btn-draw');
+      btn.classList.remove('active');
+      btn.textContent = i18n[currentLang].draw;
+      document.getElementById('btn-finish').disabled = true;
+      document.getElementById('btn-run').disabled = true;
+      document.getElementById('progress-wrap').classList.remove('show');
       document.getElementById('area-val').textContent = '—';
-      document.getElementById('btn-draw').classList.remove('active-tool');
+      document.getElementById('area-sub').textContent = '—';
+      document.getElementById('idx-val').textContent = '—';
+      document.getElementById('idx-band').textContent = '—';
+      document.getElementById('lidar-val').textContent = '—';
+      document.getElementById('idx-marker').style.left = '0%';
+      document.getElementById('factors-box').innerHTML = '';
+      document.getElementById('trend-svg').innerHTML = '';
+      setStatus(i18n[currentLang].msgInit);
     }
 
-    function preset(country) {
-      clearPolygon();
-      const coords = country === 'fr'
-        ? [[43.645, 1.385], [43.645, 1.391], [43.641, 1.392], [43.640, 1.386]]
-        : [[41.652, -0.892], [41.652, -0.885], [41.648, -0.884], [41.647, -0.891]];
-      map.fitBounds(coords, { padding: [30, 30] });
-      pts = coords;
-      finishPolygon();
+    function renderChart(values) {
+      const svg = document.getElementById('trend-svg');
+      const w = 600, h = 130, pad = 26;
+      const years = ['2022', '2023', '2024', '2025', '2026'];
+      const points = values.map((v, i) => {
+        const x = pad + (i * (w - pad * 2) / (values.length - 1));
+        const y = h - pad - ((v - 0.2) / 0.6) * (h - pad * 2);
+        return [x, y, v, years[i]];
+      });
+      const poly = points.map(p => `${p[0]},${p[1]}`).join(' ');
+      svg.innerHTML = `
+        <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#263547" stroke-width="1"/>
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${poly}" />
+        ${points.map(p => `
+          <circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#38bdf8" />
+          <text x="${p[0]}" y="${p[1]-9}" text-anchor="middle" fill="#e6edf5" font-size="11">${p[2].toFixed(2)}</text>
+          <text x="${p[0]}" y="${h-8}" text-anchor="middle" fill="#8fa3b8" font-size="11">${p[3]}</text>
+        `).join('')}
+      `;
     }
 
-    const i18n = {
-      es: {
-        tag: 'Pre-diagnóstico orientativo · Sin valor pericial',
-        title: 'Evaluación de parcela, vegetación y exposición al fuego',
-        sub: 'Dibuja el polígono exacto de la parcela en el mapa para calcular anillos de referencia (50 m defensa / 250 m propagación) y preparar la ficha descargable.',
-        kArea: 'Superficie estimada', kIdx: 'Índice orientativo', kMode: 'Estado de datos', mode: 'Simulación',
-        note: 'Escenario tendencial a 10 años: no predice igniciones ni sustituye un informe técnico o normativa OLD.',
-        actions: 'Acciones rápidas', draw: 'Dibujar parcela', finish: 'Cerrar polígono', clear: 'Limpiar',
-        help: 'Haz clic en <strong>Dibujar parcela</strong>, marca 3 o más vértices sobre el mapa y pulsa <strong>Cerrar polígono</strong>.',
-        legal: 'Aviso: prototipo en modo demostración con datos ilustrativos. En producción, debe incluir atribución Copernicus Sentinel, IGN/Géoportail y PNOA/CNIG según corresponda, sin asumir responsabilidad pericial ni legal.'
-      },
-      fr: {
-        tag: 'Pré-diagnostic indicatif · Sans valeur d’expertise',
-        title: 'Évaluation de parcelle, végétation et exposition au feu',
-        sub: 'Tracez le polygone exact de la parcelle sur la carte pour afficher les anneaux de référence (50 m défense / 250 m propagation) et exporter la fiche.',
-        kArea: 'Surface estimée', kIdx: 'Indice indicatif', kMode: 'État des données', mode: 'Simulation',
-        note: 'Scénario tendanciel à 10 ans : ne prédit pas les départs de feu et ne remplace ni expertise ni OLD.',
-        actions: 'Actions rapides', draw: 'Tracer parcelle', finish: 'Fermer polygone', clear: 'Effacer',
-        help: 'Cliquez sur <strong>Tracer parcelle</strong>, placez au moins 3 sommets sur la carte puis <strong>Fermer polygone</strong>.',
-        legal: 'Mentions : prototype de démonstration avec données illustratives. En production, prévoir l’attribution Copernicus Sentinel, IGN/Géoportail et PNOA/CNIG, sans valeur réglementaire.'
-      }
-    };
+    function runAnalysis() {
+      if (!hasPolygon) return;
+      const btn = document.getElementById('btn-run');
+      btn.disabled = true;
+      const pw = document.getElementById('progress-wrap');
+      const pf = document.getElementById('progress-fill');
+      const pl = document.getElementById('progress-label');
+      pw.classList.add('show');
+
+      const steps = i18n[currentLang].steps;
+      let step = 0;
+      const timer = setInterval(() => {
+        pl.textContent = steps[step];
+        pf.style.width = `${(step + 1) * 25}%`;
+        step++;
+        if (step >= steps.length) {
+          clearInterval(timer);
+          setTimeout(() => {
+            const seed = activePreset === 'fr' ? 61 : activePreset === 'es' ? 74 : Math.min(89, Math.max(28, Math.round(calcAreaHa(pts) * 1.4 + 44)));
+            const band = seed < 40 ? i18n[currentLang].bands[0] : seed < 65 ? i18n[currentLang].bands[1] : i18n[currentLang].bands[2];
+            document.getElementById('idx-val').textContent = `${seed} / 100`;
+            document.getElementById('idx-band').textContent = band;
+            document.getElementById('idx-marker').style.left = `${seed}%`;
+            document.getElementById('lidar-val').textContent = activePreset === 'es' ? 'PNOA (OK)' : activePreset === 'fr' ? 'LiDAR HD (OK)' : 'Comprobar';
+
+            const fVals = [
+              Math.min(95, seed + 6),
+              Math.max(20, seed - 12),
+              Math.min(92, seed + 3),
+              Math.max(25, seed - 4)
+            ];
+            document.getElementById('factors-box').innerHTML = i18n[currentLang].factors.map((name, i) => `
+              <div class="factor-row">
+                <div class="factor-head"><span>${name}</span><strong>${fVals[i]}%</strong></div>
+                <div class="factor-track"><div class="factor-fill" style="width:${fVals[i]}%"></div></div>
+              </div>
+            `).join('');
+
+            const ndvi = activePreset === 'fr'
+              ? [0.62, 0.59, 0.57, 0.54, 0.52]
+              : [0.46, 0.43, 0.40, 0.38, 0.36];
+            renderChart(ndvi);
+
+            btn.disabled = false;
+            setStatus(i18n[currentLang].msgDone, 'ok');
+          }, 250);
+        }
+      }, 380);
+    }
 
     function setLang(lang) {
+      currentLang = lang;
       document.getElementById('btn-es').classList.toggle('active', lang === 'es');
       document.getElementById('btn-fr').classList.toggle('active', lang === 'fr');
       const d = i18n[lang];
       document.getElementById('t-tag').textContent = d.tag;
       document.getElementById('t-title').textContent = d.title;
-      document.getElementById('t-sub').textContent = d.sub;
-      document.getElementById('t-k-area').textContent = d.kArea;
-      document.getElementById('t-k-idx').textContent = d.kIdx;
-      document.getElementById('t-k-mode').textContent = d.kMode;
-      document.getElementById('mode-val').textContent = d.mode;
-      document.getElementById('t-note').textContent = d.note;
-      document.getElementById('t-actions').textContent = d.actions;
-      document.getElementById('btn-draw').textContent = d.draw;
+      document.getElementById('t-sub').innerHTML = d.sub;
+      document.getElementById('t-s1').textContent = d.s1;
+      document.getElementById('t-s2').textContent = d.s2;
+      document.getElementById('btn-draw').textContent = drawing ? d.drawActive : d.draw;
       document.getElementById('btn-finish').textContent = d.finish;
       document.getElementById('btn-clear').textContent = d.clear;
-      document.getElementById('t-help').innerHTML = d.help;
+      document.getElementById('btn-run').textContent = d.run;
+      document.getElementById('btn-pdf').textContent = d.pdf;
+      document.getElementById('t-l-parcel').textContent = d.lParcel;
+      document.getElementById('t-l-50').textContent = d.l50;
+      document.getElementById('t-l-250').textContent = d.l250;
+      document.getElementById('btn-layer').textContent = satActive ? d.toStreet : d.toSat;
+      document.getElementById('t-res-title').textContent = d.resTitle;
+      document.getElementById('t-k-area').textContent = d.kArea;
+      document.getElementById('t-k-idx').textContent = d.kIdx;
+      document.getElementById('t-k-lidar').textContent = d.kLidar;
+      document.getElementById('t-lidar-sub').textContent = d.lidarSub;
+      document.getElementById('t-low').textContent = d.low;
+      document.getElementById('t-mod').textContent = d.mod;
+      document.getElementById('t-high').textContent = d.high;
+      document.getElementById('t-chart-title').textContent = d.chartTitle;
       document.getElementById('t-legal').textContent = d.legal;
+      if (!hasPolygon) setStatus(d.msgInit);
     }
 
-    preset('fr');
+    selectPreset('fr');
   </script>
 </body>
 </html>
