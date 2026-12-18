@@ -870,7 +870,11 @@
             }
           })
         });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) {
+          const errorBody = await response.json().catch(() => null);
+          const detail = typeof errorBody?.message === 'string' ? `: ${errorBody.message}` : '';
+          throw new Error(`HTTP ${response.status}${detail}`);
+        }
       } catch (error) {
         localStorage.removeItem('radar-forestal-job');
         runBtn.disabled = !hasPolygon;
