@@ -1,0 +1,6 @@
+numpy>=1.26,<3
+pyproj>=3.6,<4
+rasterio>=1.4,<2
+laspy[lazrs]>=2.5,<3
+requests>=2.31,<3
+shapely>=2.1,<3

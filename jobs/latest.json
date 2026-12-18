@@ -1,0 +1,12 @@
+{
+  "job_id": null,
+  "status": "idle",
+  "stage": "idle",
+  "progress": 0,
+  "message": "No parcel job has been run yet.",
+  "updated_at": null,
+  "metrics": null,
+  "lidar": null,
+  "ndvi": null,
+  "error": null
+}
