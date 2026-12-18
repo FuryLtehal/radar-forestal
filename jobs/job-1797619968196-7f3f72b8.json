@@ -1,0 +1,51 @@
+{
+  "job_id": "job-1797619968196-7f3f72b8",
+  "country": "fr",
+  "status": "queued",
+  "stage": "queued",
+  "progress": 0,
+  "message": "Job accepted.",
+  "updated_at": "2026-12-18T18:53:07+00:00",
+  "metrics": {
+    "area_ha": 9.4594,
+    "bbox": [
+      -1.379571,
+      43.686131,
+      -1.374509,
+      43.689607
+    ],
+    "centroid": {
+      "lon": -1.3770565,
+      "lat": 43.6879578
+    },
+    "buffers": {
+      "50": {
+        "radius_m": 50,
+        "area_ha": 16.7921,
+        "bbox": [
+          -1.3801913,
+          43.6856811,
+          -1.3738891,
+          43.6900571
+        ]
+      },
+      "250": {
+        "radius_m": 250,
+        "area_ha": 61.8109,
+        "bbox": [
+          -1.3826723,
+          43.6838815,
+          -1.3714096,
+          43.6918574
+        ]
+      }
+    }
+  },
+  "lidar": {
+    "status": "pending"
+  },
+  "ndvi": {
+    "status": "pending"
+  },
+  "error": null
+}
