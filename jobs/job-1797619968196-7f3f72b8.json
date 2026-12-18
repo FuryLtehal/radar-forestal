@@ -1,11 +1,11 @@
 {
   "job_id": "job-1797619968196-7f3f72b8",
   "country": "fr",
-  "status": "checking_coverage",
-  "stage": "checking_coverage",
-  "progress": 15,
-  "message": "Checking the official LiDAR catalog.",
-  "updated_at": "2026-12-18T18:53:08+00:00",
+  "status": "fetching_ndvi",
+  "stage": "fetching_ndvi",
+  "progress": 40,
+  "message": "Searching recent Sentinel-2 L2A scenes.",
+  "updated_at": "2026-12-18T18:53:10+00:00",
   "metrics": {
     "area_ha": 9.4594,
     "bbox": [
@@ -42,7 +42,29 @@
     }
   },
   "lidar": {
-    "status": "pending"
+    "status": "available",
+    "processing": "pending",
+    "tile_count": 2,
+    "tiles": [
+      {
+        "id": "metadata.154762",
+        "url": "https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_EP_2025-09-24/LHD_FXX_0346_6298_PTS_LAMB93_IGN69.copc.laz",
+        "filename": "LHD_FXX_0346_6298_PTS_LAMB93_IGN69.copc.laz",
+        "point_count": 26978310,
+        "date": "2025-09-24Z",
+        "planimetric_system": "LAMB93"
+      },
+      {
+        "id": "metadata.155236",
+        "url": "https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_EP_2025-09-24/LHD_FXX_0347_6298_PTS_LAMB93_IGN69.copc.laz",
+        "filename": "LHD_FXX_0347_6298_PTS_LAMB93_IGN69.copc.laz",
+        "point_count": 21257882,
+        "date": "2025-09-24Z",
+        "planimetric_system": "LAMB93"
+      }
+    ],
+    "source": "https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_NUAGES-DE-POINTS-LIDAR-HD",
+    "message": "IGN reports 2 public LiDAR HD tile(s) intersecting the parcel."
   },
   "ndvi": {
     "status": "pending"
