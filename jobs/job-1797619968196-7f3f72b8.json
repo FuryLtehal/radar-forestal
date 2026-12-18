@@ -1,11 +1,11 @@
 {
   "job_id": "job-1797619968196-7f3f72b8",
   "country": "fr",
-  "status": "fetching_ndvi",
-  "stage": "fetching_ndvi",
-  "progress": 40,
-  "message": "Searching recent Sentinel-2 L2A scenes.",
-  "updated_at": "2026-12-18T18:53:10+00:00",
+  "status": "lidar_clip",
+  "stage": "lidar_clip",
+  "progress": 75,
+  "message": "Clipping public LiDAR tiles.",
+  "updated_at": "2026-12-18T18:53:14+00:00",
   "metrics": {
     "area_ha": 9.4594,
     "bbox": [
@@ -67,7 +67,14 @@
     "message": "IGN reports 2 public LiDAR HD tile(s) intersecting the parcel."
   },
   "ndvi": {
-    "status": "pending"
+    "status": "available",
+    "mean": 0.6456,
+    "median": 0.6627,
+    "valid_pixels": 946,
+    "scene_id": "S2B_30TXP_20261203_0_L2A",
+    "scene_date": "2026-12-03T11:09:04.859000Z",
+    "cloud_cover_percent": 15.36,
+    "source": "Copernicus Sentinel-2 L2A via Earth Search STAC"
   },
   "error": null
 }
