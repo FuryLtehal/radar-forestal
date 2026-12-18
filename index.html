@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Radar Forestal — FR / ES</title>
+  <title>Radar Forestal — ES / FR</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -87,7 +87,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 385px 1fr;
       gap: 18px;
       align-items: start;
     }
@@ -103,15 +103,23 @@
       color: var(--muted); font-weight: 800; margin: 0 0 10px;
     }
 
-    /* Botones con contraste inequívoco */
     .btn-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .btn-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+
+    .search-row { display: flex; gap: 6px; margin-bottom: 10px; }
+    .search-row input {
+      flex: 1; min-width: 0;
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 11px; font-size: 13px; outline: none;
+    }
+    .search-row input:focus { border-color: var(--accent); }
 
     button.btn {
       background: var(--panel-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
       padding: 9px 11px; font-size: 13px; font-weight: 700;
-      cursor: pointer; transition: all 0.14s ease;
+      cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease;
     }
     button.btn:hover:not(:disabled) { border-color: #7dd3fc; background: var(--panel-3); }
     button.btn:disabled { opacity: 0.42; cursor: not-allowed; }
@@ -128,10 +136,30 @@
       color: var(--accent-ink); border-color: #bae6fd;
       box-shadow: 0 6px 22px rgba(14, 165, 233, 0.28);
     }
-    .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    button.btn.pro-toggle.active {
-      background: #22c55e; color: #05160c; border-color: #86efac;
-      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35);
+    .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+    button.btn.pro-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .pro-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(157, 176, 196, 0.16);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .pro-pill.is-on {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.45);
     }
 
     .status {
@@ -151,7 +179,7 @@
     .bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
     .pipe-log {
       margin: 8px 0 0; padding-left: 16px; font-size: 11.5px; color: var(--muted);
-      max-height: 110px; overflow: auto;
+      max-height: 130px; overflow: auto;
     }
     .pipe-log li.done { color: #86efac; }
     .pipe-log li.run { color: #7dd3fc; font-weight: 700; }
@@ -175,7 +203,7 @@
       border-radius: 11px; padding: 12px;
     }
     .kpi .k { font-size: 11.5px; color: var(--muted); }
-    .kpi .v { font-size: 1.3rem; font-weight: 800; margin-top: 2px; }
+    .kpi .v { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
     .kpi .s { font-size: 11px; color: var(--muted); }
 
     .scale {
@@ -221,8 +249,8 @@
     <div class="nav">
       <div class="brand">
         <span class="dot"></span>
-        <span>Radar Forestal</span>
-        <span class="badge">v3.3 · FR / ES</span>
+        <span id="brand-name">Radar Forestal</span>
+        <span class="badge" id="brand-badge">ES · v3.5</span>
       </div>
       <div class="lang-btns">
         <button id="btn-es" class="active" onclick="setLang('es')">ES</button>
@@ -234,33 +262,34 @@
   <main>
     <div class="hero">
       <div>
-        <span class="badge" id="t-tag">Prototipo técnico · Validación de flujo y salida</span>
+        <span class="badge" id="t-tag">Prototipo técnico · Edición España</span>
         <h1 id="t-title">Pre-diagnóstico forestal y exposición al fuego</h1>
-        <p class="muted" id="t-sub">Selecciona zona o dibuja tu parcela, ejecuta el pipeline y exporta PDF sencillo o Informe Pro.</p>
+        <p class="muted" id="t-sub">Busca tu municipio, dibuja el polígono, ejecuta el análisis y exporta PDF sencillo o Informe Pro.</p>
       </div>
     </div>
 
     <div class="tabs no-print">
       <button class="tab-btn active" id="tab-tool" onclick="switchTab('tool')">Visor y análisis</button>
-      <button class="tab-btn" id="tab-info" onclick="switchTab('info')">Información, buffers y límites</button>
+      <button class="tab-btn" id="tab-info" onclick="switchTab('info')">Capas, buffers y límites</button>
     </div>
 
-    <!-- VISTA PRINCIPAL -->
     <section id="view-tool" class="grid">
       <aside class="controls-col">
         <div class="card">
           <div class="title-sm" id="t-s1">1. Zona o polígono</div>
-          <div class="btn-2">
-            <button class="btn" id="btn-fr-preset" aria-pressed="false" onclick="selectPreset('fr')">Occitanie · Blagnac</button>
-            <button class="btn" id="btn-es-preset" aria-pressed="false" onclick="selectPreset('es')">Aragón · Zaragoza</button>
+
+          <div class="search-row no-print">
+            <input id="addr-input" type="text" placeholder="Buscar domicilio o municipio..." onkeydown="if(event.key==='Enter')searchAddress()" />
+            <button class="btn" id="btn-search" onclick="searchAddress()">Buscar</button>
           </div>
+
           <div class="btn-3">
             <button class="btn" id="btn-draw" aria-pressed="false" onclick="toggleDraw()">Dibujar</button>
             <button class="btn" id="btn-finish" disabled onclick="finishPolygon()">Cerrar</button>
             <button class="btn" id="btn-clear" onclick="clearAll()">Limpiar</button>
           </div>
 
-          <div class="status" id="status">Listo. Elige un ejemplo o dibuja un polígono.</div>
+          <div class="status" id="status">Vista general lista. Acércate a tu parcela y pulsa « Dibujar ».</div>
 
           <div class="title-sm" id="t-s2">2. Ejecución</div>
           <button class="btn run" id="btn-run" disabled onclick="runPipeline()">Ejecutar análisis</button>
@@ -271,19 +300,17 @@
               <span id="pipe-timer">0.0 s</span>
             </div>
             <div class="bar"><div class="bar-fill" id="pipe-fill"></div></div>
-            <ul class="pipe-log" id="pipe-log">
-              <li>1. Geometría y área geodésica</li>
-              <li>2. Buffers 50 m (OLD/defensa) y 250 m</li>
-              <li>3. Comprobación cobertura LiDAR / PNOA (demo)</li>
-              <li>4. Serie NDVI Sentinel-2 e índice orientativo</li>
-            </ul>
+            <ul class="pipe-log" id="pipe-log"></ul>
           </div>
 
           <div class="title-sm" style="margin-top:14px" id="t-s3">3. Salida y exportación</div>
-          <button class="btn pro-toggle" id="btn-pro-mode" aria-pressed="false" onclick="toggleProMode()">Visión Web: Modo Pro OFF</button>
+          <button class="btn pro-btn" id="btn-pro-mode" onclick="toggleProMode()">
+            <span id="t-pro-label">Visión Web · Informe Pro</span>
+            <span class="pro-pill" id="pro-pill">OFF</span>
+          </button>
           <div class="export-grid">
-            <button class="btn" onclick="exportPdf('basic')">PDF Sencillo</button>
-            <button class="btn" onclick="exportPdf('pro')">PDF Pro</button>
+            <button class="btn" id="btn-pdf-basic" onclick="exportPdf('basic')">PDF Sencillo</button>
+            <button class="btn" id="btn-pdf-pro" onclick="exportPdf('pro')">PDF Pro</button>
           </div>
         </div>
       </aside>
@@ -309,51 +336,44 @@
           <div class="kpis">
             <div class="kpi"><div class="k" id="k-area">Superficie</div><div class="v" id="v-area">—</div><div class="s" id="s-area">ha</div></div>
             <div class="kpi"><div class="k" id="k-idx">Índice</div><div class="v" id="v-idx">—</div><div class="s" id="s-idx">0–100</div></div>
-            <div class="kpi"><div class="k" id="k-lidar">LiDAR / PNOA</div><div class="v" id="v-lidar">—</div><div class="s" id="s-lidar">estado</div></div>
+            <div class="kpi"><div class="k" id="k-lidar">Cobertura LiDAR</div><div class="v" id="v-lidar">—</div><div class="s" id="s-lidar">PNOA-LiDAR</div></div>
             <div class="kpi"><div class="k" id="k-mode">Salida</div><div class="v" id="v-mode">Básica</div><div class="s" id="s-mode">vista</div></div>
           </div>
 
           <div class="scale"><div class="pin" id="pin"></div></div>
           <div class="scale-lbl">
-            <span>Bajo (0–39)</span>
-            <span>Moderado (40–64)</span>
-            <span>Alto (65–100)</span>
+            <span id="t-sc-low">Bajo (0–39)</span>
+            <span id="t-sc-mod">Moderado (40–64)</span>
+            <span id="t-sc-high">Alto (65–100)</span>
           </div>
 
           <div class="pro-only">
             <div class="title-sm" id="t-pro-title">Desglose Pro y tendencia NDVI (5 años · simulado)</div>
             <div class="factors" id="factors"></div>
             <svg id="svg-ndvi" viewBox="0 0 640 130" style="width:100%;height:auto;margin-top:12px;display:block;"></svg>
-            <p class="muted" style="margin-top:8px" id="t-qgis-note">
-              Validación recomendada en QGIS: contrastar pendiente MDE, continuidad de copa y cobertura LiDAR HD/PNOA antes de emitir informe a cliente.
-            </p>
+            <p class="muted" style="margin-top:8px" id="t-qgis-note"></p>
           </div>
 
-          <footer>
-            <span id="t-legal">
-              Aviso: los valores de índice y serie NDVI en esta web estática son ilustrativos (modo demostración). En producción requieren atribución Copernicus Sentinel, IGN/Géoportail y PNOA/CNIG. No sustituye peritajes oficiales ni normativa OLD.
-            </span>
-          </footer>
+          <footer><span id="t-legal"></span></footer>
         </div>
       </div>
     </section>
 
-    <!-- APARTADO DE INFORMACIÓN -->
     <section id="view-info" class="hidden">
       <div class="info-grid">
         <div class="card">
-          <div class="title-sm">Criterio de buffers</div>
-          <p class="muted"><strong>Parcela:</strong> perímetro exacto dibujado para evitar incluir viviendas o fincas vecinas.</p>
-          <p class="muted" style="margin-top:8px"><strong>50 m (defensa / OLD):</strong> franja operativa inmediata de referencia frente a radiación y desbroce.</p>
-          <p class="muted" style="margin-top:8px"><strong>250 m (entorno):</strong> contexto de continuidad forestal, barrancos y exposición a pavesas.</p>
+          <div class="title-sm" id="info-t1"></div>
+          <p class="muted" id="info-b1"></p>
+          <p class="muted" style="margin-top:8px" id="info-b2"></p>
+          <p class="muted" style="margin-top:8px" id="info-b3"></p>
         </div>
         <div class="card">
-          <div class="title-sm">Arquitectura real vs. demo</div>
-          <p class="muted">Esta versión corre 100 % en navegador (GitHub Pages, 0 €). El recorte real de nubes LiDAR y consultas STAC requieren un backend/cola aparte para evitar timeouts.</p>
+          <div class="title-sm" id="info-t2"></div>
+          <p class="muted" id="info-a1"></p>
         </div>
         <div class="card">
-          <div class="title-sm">Uso comercial responsable</div>
-          <p class="muted">Ideal como portfolio técnico y para preparar borradores de validación. Para cobro a clientes, valida capas en QGIS y entrega PDF firmado con alcance acotado.</p>
+          <div class="title-sm" id="info-t3"></div>
+          <p class="muted" id="info-c1"></p>
         </div>
       </div>
     </section>
@@ -361,15 +381,142 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
+    const I18N = {
+      es: {
+        brand: 'Radar Forestal',
+        badge: 'ES · v3.5',
+        docTitle: 'Radar Forestal — España',
+        tag: 'Prototipo técnico · Edición España',
+        title: 'Pre-diagnóstico forestal y exposición al fuego',
+        sub: 'Busca tu domicilio o municipio, dibuja la parcela, ejecuta el análisis y exporta PDF sencillo o Informe Pro.',
+        tabTool: 'Visor y análisis',
+        tabInfo: 'Capas, buffers y límites',
+        s1: '1. Zona o polígono',
+        addrPh: 'Buscar domicilio o municipio (ES)...',
+        search: 'Buscar',
+        draw: 'Dibujar',
+        finish: 'Cerrar',
+        clear: 'Limpiar',
+        s2: '2. Ejecución',
+        run: 'Ejecutar análisis',
+        wait: 'En espera',
+        s3: '3. Salida y exportación',
+        proLabel: 'Visión Web · Informe Pro',
+        pdfBasic: 'PDF Sencillo',
+        pdfPro: 'PDF Pro',
+        legP: 'Parcela',
+        leg50: 'Buffer 50 m (autoprotección)',
+        leg250: 'Buffer 250 m (propagación)',
+        sat: 'Satélite',
+        street: 'Callejero',
+        resTitle: 'Resultados del pre-diagnóstico (ES)',
+        kArea: 'Superficie', sArea: 'ha',
+        kIdx: 'Índice', sIdx: '0–100',
+        kLidar: 'Cobertura LiDAR', sLidar: 'PNOA-LiDAR / CNIG',
+        kMode: 'Salida', sMode: 'vista',
+        modeBasic: 'Básica', modePro: 'Pro',
+        scLow: 'Bajo (0–39)', scMod: 'Moderado (40–64)', scHigh: 'Alto (65–100)',
+        proTitle: 'Desglose Pro y tendencia NDVI (5 años · simulado)',
+        qgisNote: 'Validación recomendada en QGIS: contrastar pendiente MDE (IGN/CNIG), cobertura PNOA-LiDAR, cartografía de Catastro y continuidad de copa antes de emitir informe a cliente.',
+        legal: 'Aviso (España): los valores de índice y serie NDVI en esta demo son ilustrativos. En producción emplea exclusivamente fuentes abiertas nacionales/europeas con atribución: IGN/CNIG (PNOA-LiDAR, MDE), Catastro y Copernicus Sentinel-2. No sustituye peritajes oficiales ni normativa autonómica de autoprotección.',
+        steps: [
+          'Geometría y superficie geodésica',
+          'Buffers 50 m (autoprotección) y 250 m (entorno)',
+          'Comprobación cobertura PNOA-LiDAR / CNIG (demo)',
+          'Índice calculado y serie NDVI Sentinel-2'
+        ],
+        stepLabels: ['Geometría OK', 'Buffers OK', 'PNOA-LiDAR OK', 'Índice calculado'],
+        factors: ['Continuidad combustible', 'Pendiente / relieve (MDE)', 'Estrés hídrico (Sentinel-2)', 'Exposición 250 m'],
+        lidarVal: 'PNOA-LiDAR',
+        statusInit: 'Vista general (España). Acércate a tu parcela y pulsa « Dibujar ».',
+        statusDraw: 'Modo dibujo activo: marca ≥ 3 vértices y pulsa Cerrar.',
+        statusClosed: 'Polígono cerrado. Listo para ejecutar el análisis.',
+        statusDone: 'Análisis completado (ES). Exporta PDF Sencillo o PDF Pro.',
+        searchEmpty: 'Escribe una dirección o localidad para buscar.',
+        searchFail: 'No se encontró la ubicación.',
+        infoT1: 'Capas oficiales (España)',
+        infoB1: '<strong>PNOA-LiDAR (IGN/CNIG):</strong> estructura vertical y alturas de vegetación cuando existe cobertura pública.',
+        infoB2: '<strong>MDE & Catastro:</strong> pendiente, orientación y delimitación parcelaria.',
+        infoB3: '<strong>Copernicus Sentinel-2:</strong> seguimiento temporal NDVI / vigor vegetal.',
+        infoT2: 'Criterio de buffers',
+        infoA1: '50 m como franja operativa de autoprotección inmediata y 250 m como entorno de propagación y continuidad de combustible.',
+        infoT3: 'Uso y límites',
+        infoC1: 'Esta demo corre 100 % en navegador (0 €). El recorte real de nubes PNOA-LiDAR requiere backend/cola aparte. Valida siempre en QGIS antes de entregar a cliente.',
+        defaultView: [41.6488, -0.8891, 7]
+      },
+      fr: {
+        brand: 'Radar Forestier',
+        badge: 'FR · v3.5',
+        docTitle: 'Radar Forestier — France',
+        tag: 'Prototype technique · Édition France',
+        title: 'Pré-diagnostic forestier et exposition au feu',
+        sub: 'Recherchez une adresse ou commune, tracez la parcelle, lancez l’analyse et exportez PDF simple ou Rapport Pro.',
+        tabTool: 'Carte et analyse',
+        tabInfo: 'Couches, tampons et limites',
+        s1: '1. Zone ou polygone',
+        addrPh: 'Rechercher une adresse ou commune (FR)...',
+        search: 'Rechercher',
+        draw: 'Tracer',
+        finish: 'Fermer',
+        clear: 'Effacer',
+        s2: '2. Exécution',
+        run: 'Lancer l’analyse',
+        wait: 'En attente',
+        s3: '3. Sortie et export',
+        proLabel: 'Vue Web · Rapport Pro',
+        pdfBasic: 'PDF Simple',
+        pdfPro: 'PDF Pro',
+        legP: 'Parcelle',
+        leg50: 'Tampon 50 m (OLD)',
+        leg250: 'Tampon 250 m (propagation)',
+        sat: 'Satellite',
+        street: 'Plan',
+        resTitle: 'Résultats du pré-diagnostic (FR)',
+        kArea: 'Surface', sArea: 'ha',
+        kIdx: 'Indice', sIdx: '0–100',
+        kLidar: 'Couverture LiDAR', sLidar: 'IGN · LiDAR HD',
+        kMode: 'Sortie', sMode: 'vue',
+        modeBasic: 'Simple', modePro: 'Pro',
+        scLow: 'Faible (0–39)', scMod: 'Modéré (40–64)', scHigh: 'Élevé (65–100)',
+        proTitle: 'Détail Pro et tendance NDVI (5 ans · simulé)',
+        qgisNote: 'Validation conseillée sous QGIS : croiser pente MNT (IGN), nuage LiDAR HD, BD Forêt V2 et Cadastre avant remise au client.',
+        legal: 'Mentions (France) : les valeurs d’indice et la série NDVI de cette démo sont illustratives. En production, elle s’appuie exclusivement sur des sources ouvertes françaises/européennes avec attribution : IGN / Géoportail (LiDAR HD, BD Forêt V2, MNT), Cadastre et Copernicus Sentinel-2. Ne remplace pas une expertise ni un contrôle OLD.',
+        steps: [
+          'Géométrie et surface géodésique',
+          'Tampons 50 m (OLD) et 250 m (entourage)',
+          'Vérification couverture LiDAR HD / IGN (démo)',
+          'Indice calculé et série NDVI Sentinel-2'
+        ],
+        stepLabels: ['Géométrie OK', 'Tampons OK', 'LiDAR HD OK', 'Indice calculé'],
+        factors: ['Continuité combustible (BD Forêt)', 'Pente / relief (MNT IGN)', 'Stress hydrique (Sentinel-2)', 'Exposition 250 m'],
+        lidarVal: 'LiDAR HD',
+        statusInit: 'Vue générale (France). Zoomez sur votre parcelle puis cliquez sur « Tracer ».',
+        statusDraw: 'Tracé actif : placez ≥ 3 sommets puis cliquez sur Fermer.',
+        statusClosed: 'Polygone fermé. Prêt pour l’analyse.',
+        statusDone: 'Analyse terminée (FR). Exportez PDF Simple ou PDF Pro.',
+        searchEmpty: 'Saisissez une adresse ou commune à rechercher.',
+        searchFail: 'Localisation introuvable.',
+        infoT1: 'Couches officielles (France)',
+        infoB1: '<strong>LiDAR HD (IGN) :</strong> structure verticale et hauteurs de végétation selon la disponibilité des dalles.',
+        infoB2: '<strong>BD Forêt V2, MNT & Cadastre :</strong> peuplements, pente, exposition et limites parcellaires.',
+        infoB3: '<strong>Copernicus Sentinel-2 :</strong> suivi temporel NDVI et vigueur végétale.',
+        infoT2: 'Critère des tampons',
+        infoA1: '50 m en référence opérationnelle pour les OLD (Obligations Légales de Débroussaillement) et 250 m pour le contexte de propagation.',
+        infoT3: 'Usage et limites',
+        infoC1: 'Cette démo tourne à 100 % dans le navigateur (0 €). La découpe réelle de nuages LiDAR HD nécessite un backend dédié. Validez toujours sous QGIS.',
+        defaultView: [43.6047, 1.4442, 7]
+      }
+    };
+
     let lang = 'es';
     let proMode = false;
     let drawing = false;
-    let activePreset = null;
     let pts = [];
     let hasPolygon = false;
     let lastScore = null;
+    let pipelineDone = false;
 
-    const map = L.map('map').setView([43.644, 1.388], 14);
+    const map = L.map('map').setView(I18N.es.defaultView.slice(0, 2), I18N.es.defaultView[2]);
     const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       attribution: 'Tiles &copy; Esri', maxZoom: 19
     }).addTo(map);
@@ -380,6 +527,14 @@
     const tempGroup = L.layerGroup().addTo(map);
     const ringGroup = L.layerGroup().addTo(map);
     let polyLayer = null;
+    let searchMarker = null;
+
+    function renderStepLog() {
+      const logEl = document.getElementById('pipe-log');
+      logEl.innerHTML = I18N[lang].steps.map((txt, idx) =>
+        `<li data-step="${idx}" class="${pipelineDone ? 'done' : ''}">${idx + 1}. ${txt}</li>`
+      ).join('');
+    }
 
     function switchTab(tab) {
       const isTool = tab === 'tool';
@@ -398,15 +553,28 @@
       document.getElementById('btn-layer-map').setAttribute('aria-pressed', !sat);
     }
 
-    function syncPresetButtons() {
-      document.getElementById('btn-fr-preset').setAttribute('aria-pressed', activePreset === 'fr');
-      document.getElementById('btn-es-preset').setAttribute('aria-pressed', activePreset === 'es');
-    }
-
     function setStatus(msg, cls = '') {
       const el = document.getElementById('status');
       el.textContent = msg;
       el.className = 'status' + (cls ? ' ' + cls : '');
+    }
+
+    async function searchAddress() {
+      const q = document.getElementById('addr-input').value.trim();
+      if (!q) { setStatus(I18N[lang].searchEmpty, 'warn'); return; }
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (!data.length) { setStatus(I18N[lang].searchFail, 'warn'); return; }
+        const lat = parseFloat(data[0].lat);
+        const lon = parseFloat(data[0].lon);
+        map.setView([lat, lon], 15);
+        if (searchMarker) map.removeLayer(searchMarker);
+        searchMarker = L.circleMarker([lat, lon], { radius: 6, color: '#38bdf8', fillOpacity: 0.9 }).addTo(map);
+        setStatus(data[0].display_name, 'ok');
+      } catch (_) {
+        setStatus(I18N[lang].searchFail, 'warn');
+      }
     }
 
     function areaHa(coords) {
@@ -429,41 +597,19 @@
       L.circle(c, { radius: 50, color: '#f59e0b', weight: 1.6, fillOpacity: 0.05 }).addTo(ringGroup);
       L.circle(c, { radius: 250, color: '#ef4444', weight: 1.3, dashArray: '6,6', fillOpacity: 0.02 }).addTo(ringGroup);
       hasPolygon = true;
+      pipelineDone = false;
+      renderStepLog();
       document.getElementById('btn-run').disabled = false;
       document.getElementById('v-area').textContent = areaHa(coords).toFixed(2);
     }
 
-    function selectPreset(country) {
-      drawing = false;
-      activePreset = country;
-      syncPresetButtons();
-      document.getElementById('btn-draw').setAttribute('aria-pressed', 'false');
-      document.getElementById('btn-finish').disabled = true;
-      tempGroup.clearLayers();
-
-      pts = country === 'fr'
-        ? [[43.6462, 1.3855], [43.6462, 1.3905], [43.6428, 1.3910], [43.6422, 1.3858]]
-        : [[41.6528, -0.8920], [41.6528, -0.8860], [41.6488, -0.8855], [41.6482, -0.8915]];
-
-      renderPolygon(pts);
-      map.fitBounds(pts, { padding: [35, 35] });
-      setStatus(lang === 'fr' ? 'Parcelle chargée. Cliquez sur « Ejecutar análisis ».' : 'Parcela cargada. Pulsa « Ejecutar análisis ».', 'ok');
-    }
-
     function toggleDraw() {
       drawing = !drawing;
-      activePreset = null;
-      syncPresetButtons();
       pts = [];
       tempGroup.clearLayers();
       document.getElementById('btn-draw').setAttribute('aria-pressed', drawing);
       document.getElementById('btn-finish').disabled = true;
-      setStatus(
-        drawing
-          ? (lang === 'fr' ? 'Mode tracé actif : ajoutez ≥ 3 points puis Fermer.' : 'Modo dibujo activo: marca ≥ 3 puntos y pulsa Cerrar.')
-          : (lang === 'fr' ? 'Tracé annulé.' : 'Dibujo cancelado.'),
-        drawing ? 'warn' : ''
-      );
+      setStatus(drawing ? I18N[lang].statusDraw : I18N[lang].statusInit, drawing ? 'warn' : '');
     }
 
     map.on('click', (e) => {
@@ -481,24 +627,23 @@
       document.getElementById('btn-draw').setAttribute('aria-pressed', 'false');
       document.getElementById('btn-finish').disabled = true;
       renderPolygon(pts);
-      setStatus(lang === 'fr' ? 'Polygone fermé. Prêt pour analyse.' : 'Polígono cerrado. Listo para ejecutar.', 'ok');
+      setStatus(I18N[lang].statusClosed, 'ok');
     }
 
     function clearAll() {
       drawing = false;
-      activePreset = null;
       hasPolygon = false;
       lastScore = null;
+      pipelineDone = false;
       pts = [];
       tempGroup.clearLayers();
       ringGroup.clearLayers();
       if (polyLayer) map.removeLayer(polyLayer);
-      syncPresetButtons();
       document.getElementById('btn-draw').setAttribute('aria-pressed', 'false');
       document.getElementById('btn-finish').disabled = true;
       document.getElementById('btn-run').disabled = true;
       document.getElementById('pipe-fill').style.width = '0%';
-      document.getElementById('pipe-state').textContent = lang === 'fr' ? 'En attente' : 'En espera';
+      document.getElementById('pipe-state').textContent = I18N[lang].wait;
       document.getElementById('pipe-timer').textContent = '0.0 s';
       document.getElementById('v-area').textContent = '—';
       document.getElementById('v-idx').textContent = '—';
@@ -506,7 +651,8 @@
       document.getElementById('pin').style.left = '0%';
       document.getElementById('factors').innerHTML = '';
       document.getElementById('svg-ndvi').innerHTML = '';
-      setStatus(lang === 'fr' ? 'Réinitialisé.' : 'Reiniciado.');
+      renderStepLog();
+      setStatus(I18N[lang].statusInit);
     }
 
     function drawNdvi(vals) {
@@ -529,17 +675,25 @@
       `;
     }
 
+    function renderFactors(score) {
+      const fVals = [Math.min(96, score + 7), Math.max(20, score - 11), Math.min(92, score + 4), Math.max(25, score - 5)];
+      document.getElementById('factors').innerHTML = I18N[lang].factors.map((n, k) => `
+        <div>
+          <div class="f-head"><span>${n}</span><strong>${fVals[k]}%</strong></div>
+          <div class="f-track"><div class="f-fill" style="width:${fVals[k]}%"></div></div>
+        </div>
+      `).join('');
+    }
+
     function runPipeline() {
       if (!hasPolygon) return;
       const runBtn = document.getElementById('btn-run');
       runBtn.disabled = true;
+      pipelineDone = false;
       const t0 = performance.now();
       const logItems = [...document.querySelectorAll('#pipe-log li')];
       logItems.forEach(li => li.className = '');
-
-      const labels = lang === 'fr'
-        ? ['Géométrie OK', 'Tampons OK', 'LiDAR / PNOA vérifié', 'Indice calculé']
-        : ['Geometría OK', 'Buffers OK', 'LiDAR / PNOA revisado', 'Índice calculado'];
+      const labels = I18N[lang].stepLabels;
 
       let i = 0;
       const tickTimer = setInterval(() => {
@@ -556,68 +710,119 @@
           setTimeout(step, 420);
         } else {
           clearInterval(tickTimer);
-          const score = activePreset === 'fr' ? 61 : activePreset === 'es' ? 74 : Math.min(89, Math.max(26, Math.round(areaHa(pts) * 1.6 + 42)));
+          pipelineDone = true;
+          const ha = areaHa(pts);
+          const score = Math.min(89, Math.max(26, Math.round(ha * 1.6 + 44)));
           lastScore = score;
           document.getElementById('v-idx').textContent = `${score}`;
-          document.getElementById('v-lidar').textContent = activePreset === 'es' ? 'PNOA' : activePreset === 'fr' ? 'LiDAR HD' : 'Revisar';
+          document.getElementById('v-lidar').textContent = I18N[lang].lidarVal;
           document.getElementById('pin').style.left = `${score}%`;
-
-          const fNames = lang === 'fr'
-            ? ['Continuité combustible', 'Pente / relief', 'Stress hydrique', 'Exposition 250 m']
-            : ['Continuidad combustible', 'Pendiente / relieve', 'Estrés hídrico', 'Exposición 250 m'];
-          const fVals = [Math.min(96, score + 7), Math.max(20, score - 11), Math.min(92, score + 4), Math.max(25, score - 5)];
-          document.getElementById('factors').innerHTML = fNames.map((n, k) => `
-            <div>
-              <div class="f-head"><span>${n}</span><strong>${fVals[k]}%</strong></div>
-              <div class="f-track"><div class="f-fill" style="width:${fVals[k]}%"></div></div>
-            </div>
-          `).join('');
-          drawNdvi(activePreset === 'es' ? [0.46, 0.43, 0.40, 0.38, 0.35] : [0.63, 0.60, 0.58, 0.55, 0.53]);
-
+          renderFactors(score);
+          drawNdvi(lang === 'fr' ? [0.63, 0.60, 0.58, 0.55, 0.53] : [0.46, 0.43, 0.40, 0.38, 0.35]);
           runBtn.disabled = false;
-          setStatus(lang === 'fr' ? 'Analyse terminée. Exportez PDF Sencillo o Pro.' : 'Análisis listo. Exporta PDF Sencillo o Pro.', 'ok');
+          setStatus(I18N[lang].statusDone, 'ok');
         }
       };
       step();
     }
 
-    function toggleProMode() {
-      proMode = !proMode;
+    function syncProUi() {
+      const d = I18N[lang];
       document.body.classList.toggle('mode-pro', proMode);
       document.body.classList.toggle('mode-basic', !proMode);
-      const btn = document.getElementById('btn-pro-mode');
-      btn.setAttribute('aria-pressed', proMode);
-      btn.textContent = lang === 'fr'
-        ? (proMode ? 'Vision Web : Mode Pro ON' : 'Vision Web : Mode Pro OFF')
-        : (proMode ? 'Visión Web: Modo Pro ON' : 'Visión Web: Modo Pro OFF');
-      document.getElementById('v-mode').textContent = proMode ? 'Pro' : (lang === 'fr' ? 'Basique' : 'Básica');
+      const pill = document.getElementById('pro-pill');
+      pill.textContent = proMode ? 'ON' : 'OFF';
+      pill.classList.toggle('is-on', proMode);
+      document.getElementById('v-mode').textContent = proMode ? d.modePro : d.modeBasic;
+    }
+
+    function toggleProMode() {
+      proMode = !proMode;
+      syncProUi();
     }
 
     function exportPdf(mode) {
       const isPro = mode === 'pro';
+      const d = I18N[lang];
       document.body.classList.toggle('mode-pro', isPro);
       document.body.classList.toggle('mode-basic', !isPro);
-      document.getElementById('v-mode').textContent = isPro ? 'Pro' : (lang === 'fr' ? 'Basique' : 'Básica');
+      document.getElementById('v-mode').textContent = isPro ? d.modePro : d.modeBasic;
       window.print();
-      // Restaurar estado de pantalla tras impresión
-      document.body.classList.toggle('mode-pro', proMode);
-      document.body.classList.toggle('mode-basic', !proMode);
+      syncProUi();
     }
 
     function setLang(l) {
       lang = l;
+      const d = I18N[lang];
+      document.documentElement.lang = l;
+      document.title = d.docTitle;
+      document.getElementById('brand-name').textContent = d.brand;
+      document.getElementById('brand-badge').textContent = d.badge;
       document.getElementById('btn-es').classList.toggle('active', l === 'es');
       document.getElementById('btn-fr').classList.toggle('active', l === 'fr');
-      const fr = l === 'fr';
-      document.getElementById('t-tag').textContent = fr ? 'Prototype technique · Validation flux et sortie' : 'Prototipo técnico · Validación de flujo y salida';
-      document.getElementById('t-title').textContent = fr ? 'Pré-diagnostic forestier et exposition au feu' : 'Pre-diagnóstico forestal y exposición al fuego';
-      document.getElementById('btn-run').textContent = fr ? 'Lancer l’analyse' : 'Ejecutar análisis';
-      document.getElementById('tab-tool').textContent = fr ? 'Carte et analyse' : 'Visor y análisis';
-      document.getElementById('tab-info').textContent = fr ? 'Informations, tampons et limites' : 'Información, buffers y límites';
-      toggleProMode(); toggleProMode(); // refresca etiqueta
+
+      document.getElementById('t-tag').textContent = d.tag;
+      document.getElementById('t-title').textContent = d.title;
+      document.getElementById('t-sub').textContent = d.sub;
+      document.getElementById('tab-tool').textContent = d.tabTool;
+      document.getElementById('tab-info').textContent = d.tabInfo;
+      document.getElementById('t-s1').textContent = d.s1;
+      document.getElementById('addr-input').placeholder = d.addrPh;
+      document.getElementById('btn-search').textContent = d.search;
+      document.getElementById('btn-draw').textContent = d.draw;
+      document.getElementById('btn-finish').textContent = d.finish;
+      document.getElementById('btn-clear').textContent = d.clear;
+      document.getElementById('t-s2').textContent = d.s2;
+      document.getElementById('btn-run').textContent = d.run;
+      if (!pipelineDone) document.getElementById('pipe-state').textContent = d.wait;
+      document.getElementById('t-s3').textContent = d.s3;
+      document.getElementById('t-pro-label').textContent = d.proLabel;
+      document.getElementById('btn-pdf-basic').textContent = d.pdfBasic;
+      document.getElementById('btn-pdf-pro').textContent = d.pdfPro;
+      document.getElementById('t-leg-p').textContent = d.legP;
+      document.getElementById('t-leg-50').textContent = d.leg50;
+      document.getElementById('t-leg-250').textContent = d.leg250;
+      document.getElementById('btn-layer-sat').textContent = d.sat;
+      document.getElementById('btn-layer-map').textContent = d.street;
+      document.getElementById('t-res').textContent = d.resTitle;
+      document.getElementById('k-area').textContent = d.kArea;
+      document.getElementById('s-area').textContent = d.sArea;
+      document.getElementById('k-idx').textContent = d.kIdx;
+      document.getElementById('s-idx').textContent = d.sIdx;
+      document.getElementById('k-lidar').textContent = d.kLidar;
+      document.getElementById('s-lidar').textContent = d.sLidar;
+      document.getElementById('k-mode').textContent = d.kMode;
+      document.getElementById('s-mode').textContent = d.sMode;
+      document.getElementById('t-sc-low').textContent = d.scLow;
+      document.getElementById('t-sc-mod').textContent = d.scMod;
+      document.getElementById('t-sc-high').textContent = d.scHigh;
+      document.getElementById('t-pro-title').textContent = d.proTitle;
+      document.getElementById('t-qgis-note').textContent = d.qgisNote;
+      document.getElementById('t-legal').textContent = d.legal;
+
+      document.getElementById('info-t1').textContent = d.infoT1;
+      document.getElementById('info-b1').innerHTML = d.infoB1;
+      document.getElementById('info-b2').innerHTML = d.infoB2;
+      document.getElementById('info-b3').innerHTML = d.infoB3;
+      document.getElementById('info-t2').textContent = d.infoT2;
+      document.getElementById('info-a1').textContent = d.infoA1;
+      document.getElementById('info-t3').textContent = d.infoT3;
+      document.getElementById('info-c1').textContent = d.infoC1;
+
+      renderStepLog();
+      syncProUi();
+      if (pipelineDone && lastScore !== null) {
+        document.getElementById('v-lidar').textContent = d.lidarVal;
+        renderFactors(lastScore);
+        drawNdvi(l === 'fr' ? [0.63, 0.60, 0.58, 0.55, 0.53] : [0.46, 0.43, 0.40, 0.38, 0.35]);
+      }
+      if (!hasPolygon) {
+        map.setView(d.defaultView.slice(0, 2), d.defaultView[2]);
+        setStatus(d.statusInit);
+      }
     }
 
-    selectPreset('fr');
+    setLang('es');
   </script>
 </body>
 </html>
